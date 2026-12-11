@@ -12,21 +12,21 @@ interface DashboardViewProps {
   privacyMode: boolean;
 }
 
-const COLORS = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EF4444', '#EC4899', '#6366F1'];
+const COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#EC4899', '#6366F1'];
 
 export function DashboardView({ appData, activeProfile, onProfileChange, privacyMode }: DashboardViewProps) {
   const [currentMonth, setCurrentMonth] = useState('2026-12');
 
   const handleProfileSwitch = (p: 'VN' | 'VA' | 'ALL') => {
-    onProfileChange(p);
     document.documentElement.setAttribute('data-theme', p);
+    onProfileChange(p);
   };
 
   const resumen = appData?.resumenMensual || {
-    ingresos: 320000,
-    egresos: 171500,
-    balance: 148500,
-    ahorroPorcentaje: 46.4,
+    ingresos: 0,
+    egresos: 0,
+    balance: 0,
+    ahorroPorcentaje: 0,
   };
 
   // Exclude "Sueldo" from expenses for category breakdown
@@ -39,23 +39,8 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
     }
   });
 
-  const pieData = Object.keys(egresosCategoriaMap).length > 0 
-    ? Object.keys(egresosCategoriaMap).map(cat => ({ name: cat, value: egresosCategoriaMap[cat] }))
-    : [
-        { name: 'Supermercado', value: 450 },
-        { name: 'Restaurantes', value: 280 },
-        { name: 'Transporte', value: 150 },
-        { name: 'Servicios', value: 320 },
-      ];
-
-  const barData = [
-    { mes: 'Jul', ingresos: 3100, egresos: 1800 },
-    { mes: 'Ago', ingresos: 3200, egresos: 1950 },
-    { mes: 'Sep', ingresos: 3150, egresos: 1700 },
-    { mes: 'Oct', ingresos: 3300, egresos: 2100 },
-    { mes: 'Nov', ingresos: 3200, egresos: 1850 },
-    { mes: 'Dic', ingresos: 3200, egresos: 1715 },
-  ];
+  const pieData = Object.keys(egresosCategoriaMap).map(cat => ({ name: cat, value: egresosCategoriaMap[cat] }));
+  const barData = [];
 
   // Cuotas agrupadas por grupoId
   const cuotasList = appData?.cuotasComprometidas || [];
@@ -83,7 +68,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
                 onClick={() => handleProfileSwitch(tab.id as any)}
                 className={`py-2 rounded-xl text-xs font-bold transition-all ${
                   active
-                    ? 'bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/60'
+                    ? 'bg-zinc-800 text-[var(--accent-bright)] shadow-sm border border-[var(--accent)]/40'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -97,7 +82,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
         <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-zinc-900/70 border border-zinc-800">
           <button className="text-xs text-zinc-400 hover:text-zinc-200 font-medium">‹ Anterior</button>
           <div className="flex items-center gap-2 text-xs font-bold text-zinc-200">
-            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+            <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>Diciembre 2026</span>
           </div>
           <button className="text-xs text-zinc-400 hover:text-zinc-200 font-medium">Siguiente ›</button>
@@ -110,7 +95,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Flujo del Mes
           </span>
-          <span className="text-xs font-mono text-emerald-400 font-bold">
+          <span className="text-xs font-mono text-[var(--accent-bright)] font-bold">
             {resumen.ahorroPorcentaje}% Ahorro
           </span>
         </div>
@@ -118,7 +103,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col">
             <span className="text-[11px] text-zinc-400">Ingresos</span>
-            <span className="text-base font-bold text-emerald-400 tabular-nums">
+            <span className="text-base font-bold text-[var(--accent-bright)] tabular-nums">
               {privacyMode ? '••••' : `€ ${resumen.ingresos.toLocaleString('es-IT')}`}
             </span>
           </div>
@@ -140,7 +125,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
           </div>
           <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
             <div
-              className="h-full bg-emerald-400 rounded-full transition-all"
+              className="h-full bg-[var(--accent)] rounded-full transition-all"
               style={{ width: `${Math.min(100, Math.max(5, (resumen.egresos / (resumen.ingresos || 1)) * 100))}%` }}
             />
           </div>
@@ -152,64 +137,51 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
         <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
           Gastos por Categoría
         </h3>
-        <div className="h-48 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={pieData}
-                cx="50%"
-                cy="50%"
-                innerRadius={50}
-                outerRadius={75}
-                paddingAngle={4}
-                dataKey="value"
-              >
-                {pieData.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{ backgroundColor: '#141418', borderColor: '#27272A', borderRadius: '12px' }}
-                itemStyle={{ color: '#FAFAFA', fontSize: '12px' }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/60">
-          {pieData.map((item, idx) => (
-            <div key={item.name} className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-              <span className="text-xs text-zinc-300 truncate">{item.name}</span>
+        {pieData.length > 0 ? (
+          <>
+            <div className="h-48 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={75}
+                    paddingAngle={4}
+                    dataKey="value"
+                  >
+                    {pieData.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#141418', borderColor: '#27272A', borderRadius: '12px' }}
+                    itemStyle={{ color: '#FAFAFA', fontSize: '12px' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Bar Chart: Ingresos vs Egresos 6 Meses */}
-      <div className="p-5 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-4 shadow-xl">
-        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-          Evolución Semestral
-        </h3>
-        <div className="h-48 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={barData}>
-              <XAxis dataKey="mes" stroke="#71717A" fontSize={11} tickLine={false} />
-              <YAxis stroke="#71717A" fontSize={11} tickLine={false} />
-              <Tooltip
-                contentStyle={{ backgroundColor: '#141418', borderColor: '#27272A', borderRadius: '12px' }}
-                itemStyle={{ color: '#FAFAFA', fontSize: '12px' }}
-              />
-              <Bar dataKey="ingresos" fill="#10B981" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="egresos" fill="#EF4444" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/60">
+              {pieData.map((item, idx) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
+                  <span className="text-xs text-zinc-300 truncate">{item.name}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="text-xs text-zinc-500 py-10 text-center">
+            No hay gastos registrados en este período.
+          </div>
+        )}
       </div>
 
       {/* Cuotas Activas Agrupadas */}
       <div className="p-5 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-3 shadow-xl">
         <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-          <Layers className="w-3.5 h-3.5 text-emerald-400" />
+          <Layers className="w-3.5 h-3.5 text-[var(--accent)]" />
           Cuotas y Compromisos Activos
         </h3>
         <div className="space-y-3">
@@ -225,7 +197,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
                 <div key={gid} className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-zinc-200">{primero.descripcion}</span>
-                    <span className="text-xs font-bold text-emerald-400 tabular-nums">
+                    <span className="text-xs font-bold text-[var(--accent-bright)] tabular-nums">
                       {privacyMode ? '••••' : `€ ${restante.toLocaleString('es-IT')}`}
                     </span>
                   </div>
@@ -235,7 +207,7 @@ export function DashboardView({ appData, activeProfile, onProfileChange, privacy
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full bg-emerald-400 rounded-full"
+                      className="h-full bg-[var(--accent)] rounded-full"
                       style={{ width: `${(pagadas / totales) * 100}%` }}
                     />
                   </div>

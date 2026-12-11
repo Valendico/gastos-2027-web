@@ -108,7 +108,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                   <button
                     onClick={() => handleConfirmarPendiente(p.id)}
                     disabled={loadingAction}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-1 hover:bg-emerald-500/20"
+                    className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent-bright)] text-xs font-bold flex items-center gap-1 hover:bg-[var(--accent)]/20"
                   >
                     <Check className="w-3 h-3" />
                     Aprobar
@@ -128,7 +128,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
       <div className="p-5 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-            <Repeat className="w-3.5 h-3.5 text-blue-400" />
+            <Repeat className="w-3.5 h-3.5 text-[var(--accent)]" />
             Próximas Cuotas ({cuotasFuturas.length})
           </h3>
         </div>
@@ -174,7 +174,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                     />
                     <button
                       onClick={() => handleReprogramar(c.id)}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-bold"
+                      className="px-3 py-1.5 rounded-xl bg-[var(--accent)] text-zinc-950 text-xs font-bold"
                     >
                       Guardar
                     </button>
@@ -200,7 +200,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
       <div className="p-5 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-3 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+            <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" />
             Gastos Fijos del Mes ({gastosFijos.length})
           </h3>
         </div>
@@ -222,7 +222,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                     <button
                       onClick={() => handlePagarGastoFijo(rowIdx)}
                       disabled={loadingAction}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-1 hover:bg-emerald-500/20"
+                      className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent-bright)] text-xs font-bold flex items-center gap-1 hover:bg-[var(--accent)]/20"
                     >
                       <Check className="w-3 h-3" />
                       Pagar

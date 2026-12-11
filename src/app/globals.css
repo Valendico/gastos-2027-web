@@ -1,34 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090B;
+  --background: #06090F;
   --foreground: #FAFAFA;
   --card-bg: #141418;
   --card-border: rgba(255, 255, 255, 0.08);
   --accent: #3B82F6;
-  --accent-glow: rgba(59, 130, 246, 0.15);
+  --accent-bright: #38BDF8;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-glow: rgba(59, 130, 246, 0.24);
+  --aura-color: rgba(59, 130, 246, 0.24);
 }
 
 [data-theme="VN"] {
-  --accent: #3B82F6;
-  --accent-glow: rgba(59, 130, 246, 0.2);
+  --background: #060A08;
+  --accent: #10B981;
+  --accent-bright: #4ADE80;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-glow: rgba(16, 185, 129, 0.24);
+  --aura-color: rgba(16, 185, 129, 0.24);
 }
 
 [data-theme="VA"] {
-  --accent: #8B5CF6;
-  --accent-glow: rgba(139, 92, 246, 0.2);
+  --background: #09060E;
+  --accent: #A855F7;
+  --accent-bright: #E879F9;
+  --accent-soft: rgba(168, 85, 247, 0.14);
+  --accent-glow: rgba(168, 85, 247, 0.26);
+  --aura-color: rgba(168, 85, 247, 0.26);
 }
 
 [data-theme="ALL"] {
-  --accent: #10B981;
-  --accent-glow: rgba(16, 185, 129, 0.2);
+  --background: #06090F;
+  --accent: #3B82F6;
+  --accent-bright: #38BDF8;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-glow: rgba(59, 130, 246, 0.24);
+  --aura-color: rgba(59, 130, 246, 0.24);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  font-feature-settings: "tnum" on, "zero" on;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Atmospheric aura background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 45vh;
+  background: radial-gradient(ellipse at top, var(--aura-color) 0%, transparent 75%);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.5s ease;
 }
 
 .tabular-nums {

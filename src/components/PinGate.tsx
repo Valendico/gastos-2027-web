@@ -52,26 +52,15 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
         } else {
           throw new Error('PIN incorrecto');
         }
-      } catch {
-        if (nextPin === '1234') {
-          localStorage.setItem(
-            PIN_AUTH_KEY,
-            JSON.stringify({ timestamp: Date.now() })
-          );
-          addLog('SUCCESS', 'PIN verificado localmente (fallback 1234)');
-          onAuthenticated();
-        } else {
-          setError(true);
-          addLog('ERROR', 'PIN incorrecto ingresado');
-          setTimeout(() => {
-            setPin('');
-            setLoading(false);
-          }, 600);
-        }
-      } finally {
-        if (nextPin !== '1234') {
+      } catch (err: any) {
+        setError(true);
+        addLog('ERROR', `PIN incorrecto ingresado o error de red: ${err.message}`);
+        setTimeout(() => {
+          setPin('');
           setLoading(false);
-        }
+        }, 600);
+      } finally {
+        setLoading(false);
       }
     }
   };
@@ -86,7 +75,7 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
     <div className="fixed inset-0 z-50 bg-[#09090B] flex flex-col items-center justify-center p-6 select-none">
       <div className="w-full max-w-sm flex flex-col items-center">
         <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-6 shadow-xl">
-          <Lock className="w-7 h-7 text-emerald-400" />
+          <Lock className="w-7 h-7 text-[var(--accent)]" />
         </div>
 
         <h1 className="text-xl font-bold tracking-tight text-zinc-100 mb-2">
@@ -104,7 +93,7 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
                   error
                     ? 'bg-rose-500 animate-bounce'
                     : filled
-                    ? 'bg-emerald-400 scale-110 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
+                    ? 'bg-[var(--accent-bright)] scale-110 shadow-[0_0_12px_var(--accent-glow)]'
                     : 'bg-zinc-800 border border-zinc-700'
                 }`}
               />
@@ -145,7 +134,7 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
         </div>
 
         {loading && (
-          <p className="text-xs text-emerald-400 mt-6 animate-pulse">
+          <p className="text-xs text-[var(--accent-bright)] mt-6 animate-pulse">
             Verificando PIN...
           </p>
         )}

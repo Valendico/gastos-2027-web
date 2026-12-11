@@ -61,7 +61,7 @@ export function Header({
           onClick={onTogglePrivacy}
           className={`p-2.5 rounded-2xl border transition-all active:scale-95 ${
             privacyMode
-              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+              ? 'bg-[var(--accent)]/10 text-[var(--accent-bright)] border-[var(--accent)]/30'
               : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200'
           }`}
           title={privacyMode ? 'Modo Privacidad activo' : 'Ocultar montos'}
@@ -75,7 +75,7 @@ export function Header({
           className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all"
           title="Sincronizar datos"
         >
-          <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-emerald-400' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-[var(--accent-bright)]' : ''}`} />
         </button>
 
         <button
@@ -83,7 +83,7 @@ export function Header({
           className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all"
           title="Diagnóstico y Logs"
         >
-          <Activity className="w-4 h-4 text-emerald-400" />
+          <Activity className="w-4 h-4 text-[var(--accent)]" />
         </button>
       </div>
     </header>

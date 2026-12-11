@@ -18,13 +18,9 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
   const [borrarGrupo, setBorrarGrupo] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
 
-  const saldoTotal = appData?.saldos?.total || 148500;
+  const saldoTotal = appData?.saldos?.total || 0;
   const desgloses = appData?.saldos?.desgloses || [];
-  const presupuestos = appData?.presupuestos || [
-    { categoria: 'Supermercado', asignado: 600, gastado: 450, porcentaje: 75 },
-    { categoria: 'Restaurantes', asignado: 300, gastado: 280, porcentaje: 93 },
-    { categoria: 'Transporte', asignado: 200, gastado: 150, porcentaje: 75 },
-  ];
+  const presupuestos = appData?.presupuestos || [];
 
   const movimientos = appData?.movimientos || [];
   const movimientosFiltrados = movimientos.filter(m => {
@@ -61,7 +57,7 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
           <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             Billetera Consolidada
           </span>
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <div className="w-8 h-8 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 flex items-center justify-center text-[var(--accent-bright)]">
             <Wallet className="w-4 h-4" />
           </div>
         </div>
@@ -82,7 +78,7 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
                 onClick={() => setFiltroSegmentado(seg)}
                 className={`py-2 rounded-xl text-[10px] font-bold transition-all truncate px-1 ${
                   active
-                    ? 'bg-zinc-800 text-zinc-100 shadow-sm border border-zinc-700/60'
+                    ? 'bg-zinc-800 text-[var(--accent-bright)] shadow-sm border border-[var(--accent)]/40'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -95,25 +91,31 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
 
       {/* Cuentas Cards Grid */}
       <div className="grid grid-cols-2 gap-3">
-        {desgloses.map((cuenta) => (
-          <div key={cuenta.id} className="p-4 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-3 shadow-md">
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700/50 flex items-center justify-center text-emerald-400">
-                {cuenta.tipo === 'Banco' ? <Landmark className="w-4 h-4" /> : cuenta.tipo === 'Ahorro' ? <PiggyBank className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+        {desgloses.length > 0 ? (
+          desgloses.map((cuenta) => (
+            <div key={cuenta.id} className="p-4 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-3 shadow-md">
+              <div className="flex items-center justify-between">
+                <div className="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700/50 flex items-center justify-center text-[var(--accent-bright)]">
+                  {cuenta.tipo === 'Banco' ? <Landmark className="w-4 h-4" /> : cuenta.tipo === 'Ahorro' ? <PiggyBank className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+                </div>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-mono">
+                  {cuenta.persona}
+                </span>
               </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-mono">
-                {cuenta.persona}
-              </span>
-            </div>
 
-            <div className="flex flex-col">
-              <span className="text-xs font-semibold text-zinc-300 truncate">{cuenta.nombre}</span>
-              <span className="text-sm font-bold text-zinc-100 tabular-nums mt-1">
-                {privacyMode ? '••••' : `€ ${cuenta.monto.toLocaleString('es-IT')}`}
-              </span>
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold text-zinc-300 truncate">{cuenta.nombre}</span>
+                <span className="text-sm font-bold text-zinc-100 tabular-nums mt-1">
+                  {privacyMode ? '••••' : `€ ${cuenta.monto.toLocaleString('es-IT')}`}
+                </span>
+              </div>
             </div>
+          ))
+        ) : (
+          <div className="col-span-2 p-6 rounded-3xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-500 text-center">
+            No hay cuentas o saldos registrados.
           </div>
-        ))}
+        )}
       </div>
 
       {/* Presupuestos del Mes */}
@@ -122,28 +124,34 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
           Presupuestos vs Gastado
         </h3>
         <div className="space-y-3">
-          {presupuestos.map((p) => {
-            let colorBar = 'bg-emerald-400';
-            if (p.porcentaje > 75) colorBar = 'bg-amber-400';
-            if (p.porcentaje > 95) colorBar = 'bg-rose-500';
+          {presupuestos.length > 0 ? (
+            presupuestos.map((p) => {
+              let colorBar = 'bg-[var(--accent)]';
+              if (p.porcentaje > 75) colorBar = 'bg-amber-400';
+              if (p.porcentaje > 95) colorBar = 'bg-rose-500';
 
-            return (
-              <div key={p.categoria} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-zinc-200">{p.categoria}</span>
-                  <span className="text-zinc-400 tabular-nums">
-                    {privacyMode ? '••••' : `€ ${p.gastado} / € ${p.asignado}`} ({p.porcentaje}%)
-                  </span>
+              return (
+                <div key={p.categoria} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-200">{p.categoria}</span>
+                    <span className="text-zinc-400 tabular-nums">
+                      {privacyMode ? '••••' : `€ ${p.gastado} / € ${p.asignado}`} ({p.porcentaje}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${colorBar}`}
+                      style={{ width: `${Math.min(100, p.porcentaje)}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all ${colorBar}`}
-                    style={{ width: `${Math.min(100, p.porcentaje)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          ) : (
+            <div className="text-xs text-zinc-500 py-3 text-center">
+              No hay presupuestos configurados para este período.
+            </div>
+          )}
         </div>
       </div>
 
@@ -182,7 +190,7 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className={`text-xs font-bold tabular-nums ${m.tipo === 'Ingreso' ? 'text-emerald-400' : 'text-zinc-100'}`}>
+                  <span className={`text-xs font-bold tabular-nums ${m.tipo === 'Ingreso' ? 'text-[var(--accent-bright)]' : 'text-zinc-100'}`}>
                     {privacyMode ? '••••' : `${m.tipo === 'Ingreso' ? '+' : '-'}€ ${m.monto.toLocaleString('es-IT')}`}
                   </span>
                   <button
@@ -230,7 +238,7 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
                   type="checkbox"
                   checked={borrarGrupo}
                   onChange={(e) => setBorrarGrupo(e.target.checked)}
-                  className="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0"
+                  className="rounded bg-zinc-900 border-zinc-700 text-[var(--accent)] focus:ring-0"
                 />
                 <span className="text-xs text-zinc-300">Eliminar todo el grupo de cuotas asociadas</span>
               </label>

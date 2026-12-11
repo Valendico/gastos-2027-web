@@ -66,6 +66,10 @@ export async function callGas<T = any>(action: string, payload: Record<string, a
   }
 }
 
+export async function changePin(currentPin: string, newPin: string): Promise<any> {
+  return callGas('change_pin', { current_pin: currentPin, new_pin: newPin });
+}
+
 export function getCachedAppData(): AppData | null {
   if (typeof window === 'undefined') return null;
   try {

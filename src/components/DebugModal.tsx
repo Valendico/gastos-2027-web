@@ -52,7 +52,7 @@ export function DebugModal({
       <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
         <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-8 h-8 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 flex items-center justify-center text-[var(--accent-bright)]">
               <Terminal className="w-4 h-4" />
             </div>
             <div>
@@ -88,7 +88,7 @@ export function DebugModal({
               </div>
               <div className="p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800">
                 <span className="text-[11px] text-zinc-400 block mb-1">Pendientes / Fijos</span>
-                <span className="text-lg font-bold text-emerald-400 tabular-nums">{pendingCount}</span>
+                <span className="text-lg font-bold text-[var(--accent-bright)] tabular-nums">{pendingCount}</span>
               </div>
             </div>
             <div className="mt-3 p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between">
@@ -113,7 +113,7 @@ export function DebugModal({
                 onRefreshData();
                 setLogs(getLogs());
               }}
-              className="flex-1 py-2.5 px-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-emerald-500/20 transition-all"
+              className="flex-1 py-2.5 px-4 rounded-2xl bg-[var(--accent)]/10 border border-[var(--accent)]/20 text-[var(--accent-bright)] text-xs font-semibold flex items-center justify-center gap-2 hover:bg-[var(--accent)]/20 transition-all"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Forzar Recarga
@@ -127,7 +127,7 @@ export function DebugModal({
               </h3>
               <button
                 onClick={() => setLogs(getLogs())}
-                className="text-[10px] text-emerald-400 hover:underline"
+                className="text-[10px] text-[var(--accent-bright)] hover:underline"
               >
                 Actualizar
               </button>
@@ -139,7 +139,7 @@ export function DebugModal({
               ) : (
                 logs.map((log, index) => {
                   let badgeColor = 'text-zinc-400';
-                  if (log.nivel === 'SUCCESS') badgeColor = 'text-emerald-400';
+                  if (log.nivel === 'SUCCESS') badgeColor = 'text-[var(--accent-bright)]';
                   if (log.nivel === 'ERROR') badgeColor = 'text-rose-400';
                   if (log.nivel === 'WARN') badgeColor = 'text-amber-400';
 

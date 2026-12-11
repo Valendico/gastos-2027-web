@@ -77,7 +77,7 @@ export default function Home() {
         addLog('SUCCESS', 'Datos sincronizados correctamente desde GAS');
       }
     } catch (err: any) {
-      addLog('WARN', `Usando datos en caché o mock por error de red: ${err.message}`);
+      addLog('WARN', `Error al sincronizar datos desde GAS: ${err.message}`);
     } finally {
       setIsSyncing(false);
     }
@@ -157,7 +157,7 @@ export default function Home() {
                   navigator.vibrate?.(15);
                   setCurrentTab(tab.id as any);
                 }}
-                className="w-12 h-12 rounded-2xl bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:bg-emerald-400 active:scale-95 transition-all -mt-4 border-2 border-zinc-950"
+                className="w-12 h-12 rounded-2xl bg-[var(--accent)] text-zinc-950 flex items-center justify-center shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 active:scale-95 transition-all -mt-4 border-2 border-zinc-950"
                 title={tab.label}
               >
                 <Icon className="w-6 h-6 stroke-[2.5]" />
@@ -173,7 +173,7 @@ export default function Home() {
                 setCurrentTab(tab.id as any);
               }}
               className={`flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-all ${
-                active ? 'text-emerald-400 font-bold bg-emerald-500/10' : 'text-zinc-400 hover:text-zinc-200'
+                active ? 'text-[var(--accent-bright)] font-bold bg-[var(--accent)]/10' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Icon className="w-5 h-5" />
