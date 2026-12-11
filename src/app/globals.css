@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --card-bg: #141418;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --accent: #3B82F6;
+  --accent-glow: rgba(59, 130, 246, 0.15);
+}
+
+[data-theme="VN"] {
+  --accent: #3B82F6;
+  --accent-glow: rgba(59, 130, 246, 0.2);
+}
+
+[data-theme="VA"] {
+  --accent: #8B5CF6;
+  --accent-glow: rgba(139, 92, 246, 0.2);
+}
+
+[data-theme="ALL"] {
+  --accent: #10B981;
+  --accent-glow: rgba(16, 185, 129, 0.2);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-feature-settings: "tnum" on, "zero" on;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
