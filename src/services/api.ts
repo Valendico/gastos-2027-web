@@ -70,6 +70,31 @@ export async function changePin(currentPin: string, newPin: string): Promise<any
   return callGas('change_pin', { current_pin: currentPin, new_pin: newPin });
 }
 
+export async function verifyPin(pin: string): Promise<boolean> {
+  const res = await callGas<unknown>('verify_pin', { pin });
+  if (res === true || res === 'true') return true;
+  if (res && typeof res === 'object') {
+    const obj = res as Record<string, unknown>;
+    if (
+      obj.valid === true ||
+      obj.success === true ||
+      obj.status === 'success'
+    ) {
+      return true;
+    }
+    if (obj.data) {
+      if (obj.data === true) return true;
+      if (typeof obj.data === 'object' && obj.data !== null) {
+        const dataObj = obj.data as Record<string, unknown>;
+        if (dataObj.valid === true || dataObj.success === true) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 export function getCachedAppData(): AppData | null {
   if (typeof window === 'undefined') return null;
   try {

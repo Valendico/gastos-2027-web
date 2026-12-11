@@ -1,7 +1,7 @@
 'client';
 
 import { useState } from 'react';
-import { callGas, addLog } from '@/services/api';
+import { verifyPin, addLog } from '@/services/api';
 import { Lock, Delete } from 'lucide-react';
 
 interface PinGateProps {
@@ -41,8 +41,8 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
     if (nextPin.length === 4) {
       setLoading(true);
       try {
-        const res = await callGas('verify_pin', { pin: nextPin });
-        if (res === true || res?.success || res?.status === 'success') {
+        const isValid = await verifyPin(nextPin);
+        if (isValid) {
           localStorage.setItem(
             PIN_AUTH_KEY,
             JSON.stringify({ timestamp: Date.now() })
@@ -52,9 +52,10 @@ export function PinGate({ onAuthenticated }: PinGateProps) {
         } else {
           throw new Error('PIN incorrecto');
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         setError(true);
-        addLog('ERROR', `PIN incorrecto ingresado o error de red: ${err.message}`);
+        const errMessage = err instanceof Error ? err.message : 'Error desconocido';
+        addLog('ERROR', `PIN incorrecto ingresado o error de red: ${errMessage}`);
         setTimeout(() => {
           setPin('');
           setLoading(false);
