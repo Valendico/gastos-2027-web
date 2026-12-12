@@ -9,9 +9,10 @@ import { DashboardView } from '@/views/DashboardView';
 import { CargarView } from '@/views/CargarView';
 import { SaldosView } from '@/views/SaldosView';
 import { PendientesView } from '@/views/PendientesView';
+import { AjustesView } from '@/views/AjustesView';
 import { AppData, PERFILES } from '@/config/constants';
 import { callGas, getCachedAppData, setCachedAppData, addLog } from '@/services/api';
-import { LayoutDashboard, PlusCircle, Wallet, Clock } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, Wallet, Clock, Settings } from 'lucide-react';
 
 const PROFILE_KEY = 'gastos_profile_v6';
 const AVATARS_KEY = 'gastos_avatars_v6';
@@ -19,7 +20,7 @@ const AVATARS_KEY = 'gastos_avatars_v6';
 export default function Home() {
   const [authenticated, setAuthenticated] = useState(false);
   const [activeProfile, setActiveProfile] = useState<'VN' | 'VA' | 'ALL'>('ALL');
-  const [currentTab, setCurrentTab] = useState<'dashboard' | 'cargar' | 'saldos' | 'pendientes'>('dashboard');
+  const [currentTab, setCurrentTab] = useState<'dashboard' | 'cargar' | 'saldos' | 'pendientes' | 'ajustes'>('dashboard');
   const [showProfilePicker, setShowProfilePicker] = useState(false);
   const [showDebugModal, setShowDebugModal] = useState(false);
   const [privacyMode, setPrivacyMode] = useState(false);
@@ -127,6 +128,7 @@ export default function Home() {
             appData={appData}
             onRefresh={loadAppData}
             privacyMode={privacyMode}
+            activeProfile={activeProfile}
           />
         )}
         {currentTab === 'pendientes' && (
@@ -136,32 +138,45 @@ export default function Home() {
             privacyMode={privacyMode}
           />
         )}
+        {currentTab === 'ajustes' && (
+          <AjustesView
+            currentProfile={activeProfile}
+            onSelectProfileClick={() => setShowProfilePicker(true)}
+            privacyMode={privacyMode}
+            onTogglePrivacy={() => setPrivacyMode(!privacyMode)}
+            onOpenDebug={() => setShowDebugModal(true)}
+            avatars={avatars}
+            onAvatarUpdated={handleAvatarUpdated}
+          />
+        )}
       </main>
 
-      {/* Floating Bottom Navigation Bar */}
-      <nav className="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-2 shadow-2xl flex items-center justify-around">
+      {/* Floating Bottom Navigation Bar (5 cols) */}
+      <nav className="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-2 shadow-2xl grid grid-cols-5 items-center">
         {[
           { id: 'dashboard', label: 'Resumen', icon: LayoutDashboard },
-          { id: 'cargar', label: 'Cargar', icon: PlusCircle, isMain: true },
           { id: 'saldos', label: 'Billetera', icon: Wallet },
+          { id: 'cargar', label: 'Cargar', icon: PlusCircle, isMain: true },
           { id: 'pendientes', label: 'Pendientes', icon: Clock },
+          { id: 'ajustes', label: 'Ajustes', icon: Settings },
         ].map((tab) => {
           const active = currentTab === tab.id;
           const Icon = tab.icon;
 
           if (tab.isMain) {
             return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  navigator.vibrate?.(15);
-                  setCurrentTab(tab.id as any);
-                }}
-                className="w-12 h-12 rounded-2xl bg-[var(--accent)] text-zinc-950 flex items-center justify-center shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 active:scale-95 transition-all -mt-4 border-2 border-zinc-950"
-                title={tab.label}
-              >
-                <Icon className="w-6 h-6 stroke-[2.5]" />
-              </button>
+              <div key={tab.id} className="flex justify-center">
+                <button
+                  onClick={() => {
+                    navigator.vibrate?.(15);
+                    setCurrentTab(tab.id as any);
+                  }}
+                  className="w-12 h-12 rounded-2xl bg-[var(--accent)] text-zinc-950 flex items-center justify-center shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 active:scale-95 transition-all -mt-5 border-2 border-zinc-950"
+                  title={tab.label}
+                >
+                  <Icon className="w-6 h-6 stroke-[2.5]" />
+                </button>
+              </div>
             );
           }
 
@@ -172,8 +187,8 @@ export default function Home() {
                 navigator.vibrate?.(15);
                 setCurrentTab(tab.id as any);
               }}
-              className={`flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl transition-all ${
-                active ? 'text-[var(--accent-bright)] font-bold bg-[var(--accent)]/10' : 'text-zinc-400 hover:text-zinc-200'
+              className={`flex flex-col items-center gap-1 py-1.5 px-1 rounded-2xl transition-all ${
+                active ? 'text-[var(--accent-bright)] font-bold bg-[var(--accent)]/15' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Icon className="w-5 h-5" />

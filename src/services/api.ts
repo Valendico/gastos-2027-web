@@ -75,21 +75,8 @@ export async function verifyPin(pin: string): Promise<boolean> {
   if (res === true || res === 'true') return true;
   if (res && typeof res === 'object') {
     const obj = res as Record<string, unknown>;
-    if (
-      obj.valid === true ||
-      obj.success === true ||
-      obj.status === 'success'
-    ) {
+    if (obj.valid === true || (obj.data && typeof obj.data === 'object' && (obj.data as Record<string, unknown>).valid === true)) {
       return true;
-    }
-    if (obj.data) {
-      if (obj.data === true) return true;
-      if (typeof obj.data === 'object' && obj.data !== null) {
-        const dataObj = obj.data as Record<string, unknown>;
-        if (dataObj.valid === true || dataObj.success === true) {
-          return true;
-        }
-      }
     }
   }
   return false;

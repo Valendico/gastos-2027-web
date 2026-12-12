@@ -3,47 +3,60 @@
 import { useState } from 'react';
 import { AppData, Movimiento } from '@/config/constants';
 import { callGas, addLog } from '@/services/api';
-import { Wallet, Search, Trash2, CreditCard, Landmark, PiggyBank, X, AlertCircle } from 'lucide-react';
+import { Wallet, Search, Trash2, CreditCard, Landmark, PiggyBank, X, AlertCircle, Check } from 'lucide-react';
 
 interface SaldosViewProps {
   appData: AppData | null;
   onRefresh: () => void;
   privacyMode: boolean;
+  activeProfile: 'VN' | 'VA' | 'ALL';
 }
 
-export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps) {
+export function SaldosView({ appData, onRefresh, privacyMode, activeProfile }: SaldosViewProps) {
   const [filtroSegmentado, setFiltroSegmentado] = useState<'Todas' | 'Tarjetas' | 'Efectivo' | 'Ahorro'>('Todas');
   const [searchTerm, setSearchTerm] = useState('');
   const [movimientoParaBorrar, setMovimientoParaBorrar] = useState<Movimiento | null>(null);
   const [borrarGrupo, setBorrarGrupo] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const saldoTotal = appData?.saldos?.total || 0;
-  const desgloses = appData?.saldos?.desgloses || [];
+  const saldosArray = Array.isArray(appData?.saldos) ? appData.saldos : [];
+  const desgloses = saldosArray.filter((s: any) => {
+    if (activeProfile === 'ALL') return true;
+    return s.persona === activeProfile || s.persona === 'ALL';
+  });
+  const saldoTotal = desgloses.reduce((acc: number, s: any) => acc + (s.monto || 0), 0);
+
   const presupuestos = appData?.presupuestos || [];
-
   const movimientos = appData?.movimientos || [];
+
   const movimientosFiltrados = movimientos.filter(m => {
     const matchSearch = m.descripcion.toLowerCase().includes(searchTerm.toLowerCase()) ||
                         m.categoria.toLowerCase().includes(searchTerm.toLowerCase());
     return matchSearch;
   });
 
+  const showToastMsg = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const handleDeleteConfirm = async () => {
     if (!movimientoParaBorrar) return;
     setLoadingDelete(true);
     try {
-      await callGas('eliminar_movimiento', {
+      await callGas('delete_movement', {
         id: movimientoParaBorrar.id,
         borrarGrupo,
       });
       addLog('SUCCESS', `Movimiento ${movimientoParaBorrar.id} eliminado correctamente`);
+      showToastMsg('Movimiento eliminado correctamente');
       setMovimientoParaBorrar(null);
       setBorrarGrupo(false);
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error al eliminar movimiento: ${err.message}`);
-      alert(`Error al eliminar: ${err.message}`);
+      showToastMsg(`Error al eliminar: ${err.message}`);
     } finally {
       setLoadingDelete(false);
     }
@@ -113,7 +126,7 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
           ))
         ) : (
           <div className="col-span-2 p-6 rounded-3xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-500 text-center">
-            No hay cuentas o saldos registrados.
+            No hay cuentas o saldos registrados para este perfil.
           </div>
         )}
       </div>
@@ -260,6 +273,14 @@ export function SaldosView({ appData, onRefresh, privacyMode }: SaldosViewProps)
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[var(--accent)] text-zinc-950 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-bold animate-in slide-in-from-bottom-5">
+          <Check className="w-4 h-4 font-black" />
+          {toast}
         </div>
       )}
     </div>

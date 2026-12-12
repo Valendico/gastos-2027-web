@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { AppData, Movimiento, GastoFijo } from '@/config/constants';
+import { AppData } from '@/config/constants';
 import { callGas, addLog } from '@/services/api';
-import { Clock, CheckCircle, Calendar, Repeat, ArrowUpRight, Check, X } from 'lucide-react';
+import { Clock, Calendar, Repeat, Check, X } from 'lucide-react';
 
 interface PendientesViewProps {
   appData: AppData | null;
@@ -15,20 +15,34 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
   const [reprogramarId, setReprogramarId] = useState<string | null>(null);
   const [nuevaFecha, setNuevaFecha] = useState('');
   const [loadingAction, setLoadingAction] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const pendientes = appData?.pendientes || [];
-  const cuotasFuturas = appData?.cuotasComprometidas || [];
+  const hoy = appData?.hoy || new Date().toISOString().split('T')[0];
+  const movimientos = appData?.movimientos || [];
+
+  const pendientes = movimientos.filter((m) => m.estado === 'Pendiente');
+  const cuotasFuturas = movimientos.filter((m) => {
+    const cuotasTot = m.cuotasTotales ?? (m as any).cuotas_totales ?? 1;
+    return cuotasTot > 1 && m.fecha > hoy && m.estado !== 'Confirmado';
+  });
   const gastosFijos = appData?.gastosFijos || [];
 
-  const handleConfirmarPendiente = async (id: string) => {
+  const showToastMsg = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleConfirmarPendiente = async (p: any, idx: number) => {
     setLoadingAction(true);
     try {
-      await callGas('confirmar_pendiente', { id });
-      addLog('SUCCESS', `Pendiente ${id} confirmado`);
+      const row_index = p.row_index ?? p.rowIndex ?? (idx + 1);
+      await callGas('confirm_pending', { row_index });
+      addLog('SUCCESS', `Pendiente en fila ${row_index} confirmado`);
+      showToastMsg('Pendiente aprobado con éxito');
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error confirmando pendiente: ${err.message}`);
-      alert(`Error: ${err.message}`);
+      showToastMsg(`Error: ${err.message}`);
     } finally {
       setLoadingAction(false);
     }
@@ -39,10 +53,11 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
     try {
       await callGas('adelantar_cuota', { id });
       addLog('SUCCESS', `Cuota ${id} adelantada a hoy`);
+      showToastMsg('Cuota adelantada a hoy');
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error adelantando cuota: ${err.message}`);
-      alert(`Error: ${err.message}`);
+      showToastMsg(`Error: ${err.message}`);
     } finally {
       setLoadingAction(false);
     }
@@ -50,33 +65,36 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
 
   const handleReprogramar = async (id: string) => {
     if (!nuevaFecha) {
-      alert('Seleccioná una nueva fecha');
+      showToastMsg('Seleccioná una nueva fecha');
       return;
     }
     setLoadingAction(true);
     try {
-      await callGas('reprogramar_cuota', { id, nuevaFecha });
+      await callGas('reprogramar_cuota', { id, nueva_fecha: nuevaFecha });
       addLog('SUCCESS', `Cuota ${id} reprogramada al ${nuevaFecha}`);
+      showToastMsg('Cuota reprogramada con éxito');
       setReprogramarId(null);
       setNuevaFecha('');
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error reprogramando cuota: ${err.message}`);
-      alert(`Error: ${err.message}`);
+      showToastMsg(`Error: ${err.message}`);
     } finally {
       setLoadingAction(false);
     }
   };
 
-  const handlePagarGastoFijo = async (rowIndex: number) => {
+  const handlePagarGastoFijo = async (g: any, idx: number) => {
     setLoadingAction(true);
     try {
-      await callGas('pagar_gasto_fijo', { rowIndex });
-      addLog('SUCCESS', `Gasto fijo en fila ${rowIndex} pagado`);
+      const row_index = g.row_index ?? g.rowIndex ?? (idx + 1);
+      await callGas('pay_fixed', { row_index });
+      addLog('SUCCESS', `Gasto fijo en fila ${row_index} pagado`);
+      showToastMsg('Gasto fijo registrado como pagado');
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error pagando gasto fijo: ${err.message}`);
-      alert(`Error: ${err.message}`);
+      showToastMsg(`Error: ${err.message}`);
     } finally {
       setLoadingAction(false);
     }
@@ -95,8 +113,8 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
 
         <div className="space-y-2">
           {pendientes.length > 0 ? (
-            pendientes.map((p) => (
-              <div key={p.id} className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
+            pendientes.map((p, idx) => (
+              <div key={p.id || idx} className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
                 <div className="flex flex-col truncate">
                   <span className="text-xs font-semibold text-zinc-200 truncate">{p.descripcion}</span>
                   <span className="text-[10px] text-zinc-400">{p.categoria} • {p.fecha}</span>
@@ -106,7 +124,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                     {privacyMode ? '••••' : `€ ${p.monto.toLocaleString('es-IT')}`}
                   </span>
                   <button
-                    onClick={() => handleConfirmarPendiente(p.id)}
+                    onClick={() => handleConfirmarPendiente(p, idx)}
                     disabled={loadingAction}
                     className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent-bright)] text-xs font-bold flex items-center gap-1 hover:bg-[var(--accent)]/20"
                   >
@@ -140,7 +158,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                 <div className="flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-zinc-200">{c.descripcion}</span>
-                    <span className="text-[10px] text-zinc-400">Cuota {c.cuotaActual} de {c.cuotasTotales} • {c.fecha}</span>
+                    <span className="text-[10px] text-zinc-400">Cuota {c.cuotaActual || 1} de {c.cuotasTotales || 1} • {c.fecha}</span>
                   </div>
                   <span className="text-xs font-bold text-zinc-100 tabular-nums">
                     {privacyMode ? '••••' : `€ ${c.monto.toLocaleString('es-IT')}`}
@@ -208,7 +226,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
         <div className="space-y-2">
           {gastosFijos.length > 0 ? (
             gastosFijos.map((g, idx) => {
-              const rowIdx = g.rowIndex || idx + 1;
+              const rowIdx = g.rowIndex ?? (idx + 1);
               return (
                 <div key={rowIdx} className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
                   <div className="flex flex-col truncate">
@@ -220,7 +238,7 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
                       {privacyMode ? '••••' : `€ ${g.monto.toLocaleString('es-IT')}`}
                     </span>
                     <button
-                      onClick={() => handlePagarGastoFijo(rowIdx)}
+                      onClick={() => handlePagarGastoFijo(g, idx)}
                       disabled={loadingAction}
                       className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent-bright)] text-xs font-bold flex items-center gap-1 hover:bg-[var(--accent)]/20"
                     >
@@ -238,6 +256,14 @@ export function PendientesView({ appData, onRefresh, privacyMode }: PendientesVi
           )}
         </div>
       </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[var(--accent)] text-zinc-950 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-bold animate-in slide-in-from-bottom-5">
+          <Check className="w-4 h-4 font-black" />
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

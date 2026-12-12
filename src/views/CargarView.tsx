@@ -8,11 +8,6 @@ import {
   ArrowUpRight,
   Repeat,
   Calendar,
-  ShoppingCart,
-  Coffee,
-  Utensils,
-  Bus,
-  Pill,
   Check,
   Sparkles,
 } from 'lucide-react';
@@ -26,8 +21,8 @@ interface CargarViewProps {
 export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProps) {
   const [tipo, setTipo] = useState<'Egreso' | 'Ingreso' | 'Transferencia'>('Egreso');
   const [monto, setMonto] = useState('');
-  const [persona, setPersona] = useState<'VALENTIN' | 'VALENTINA'>(
-    activeProfile === 'VA' ? 'VALENTINA' : 'VALENTIN'
+  const [persona, setPersona] = useState<'VN' | 'VA'>(
+    activeProfile === 'VA' ? 'VA' : 'VN'
   );
   const [cuentaId, setCuentaId] = useState('');
   const [cuentaDestinoId, setCuentaDestinoId] = useState('');
@@ -46,8 +41,8 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (activeProfile === 'VA') setPersona('VALENTINA');
-    if (activeProfile === 'VN') setPersona('VALENTIN');
+    if (activeProfile === 'VA') setPersona('VA');
+    if (activeProfile === 'VN') setPersona('VN');
   }, [activeProfile]);
 
   useEffect(() => {
@@ -75,7 +70,7 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
       ];
 
   const cuentasFiltradas = cuentas.filter(
-    (c) => c.persona === persona || c.persona === 'ALL' || !c.persona
+    (c) => c.persona === persona || c.persona === 'ALL'
   );
 
   useEffect(() => {
@@ -91,10 +86,15 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
     addLog('INFO', `Chip rápido seleccionado: ${chip.label}`);
   };
 
+  const showToastMsg = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!monto || parseFloat(monto) <= 0) {
-      alert('Ingresá un monto válido');
+      showToastMsg('Ingresá un monto válido');
       return;
     }
 
@@ -105,7 +105,7 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
       const payload: any = {
         tipo,
         persona,
-        cuentaId: cuentaId || cuentasFiltradas[0]?.id || 'GENERAL',
+        cuenta_id: cuentaId || cuentasFiltradas[0]?.id || '',
         categoria,
         descripcion: descripcion || categoria,
         monto: parseFloat(monto),
@@ -114,21 +114,20 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
       };
 
       if (tipo === 'Transferencia') {
-        payload.cuentaDestinoId = cuentaDestinoId || cuentasFiltradas[0]?.id;
+        payload.cuenta_destino = cuentaDestinoId || cuentas[0]?.id || '';
         payload.comision = comision ? parseFloat(comision) : 0;
       }
 
       if (esCuotas && tipo === 'Egreso') {
-        payload.cuotasTotales = parseInt(cuotasTotales) || 1;
-        payload.cuotaActual = parseInt(cuotaInicio) || 1;
-        payload.modoCuota = modoCuota;
+        payload.cuotas_totales = parseInt(cuotasTotales) || 1;
+        payload.cuota_inicial = parseInt(cuotaInicio) || 1;
+        payload.modo_monto_cuota = modoCuota === 'porCuota' ? 'por_cuota' : 'total';
       }
 
       await callGas('add_transaction', payload);
       addLog('SUCCESS', `Transacción registrada: ${tipo} €${monto}`);
 
-      setToast('¡Movimiento guardado con éxito!');
-      setTimeout(() => setToast(null), 3000);
+      showToastMsg('¡Movimiento guardado con éxito!');
 
       setMonto('');
       setDescripcion('');
@@ -136,7 +135,7 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
       onRefresh();
     } catch (err: any) {
       addLog('ERROR', `Error al guardar movimiento: ${err.message}`);
-      alert(`Error al guardar: ${err.message}`);
+      showToastMsg(`Error al guardar: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -212,8 +211,8 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
           <label className="text-xs font-semibold text-zinc-400">Persona</label>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { id: 'VALENTIN', label: 'Valentín' },
-              { id: 'VALENTINA', label: 'Valentina' },
+              { id: 'VN', label: 'Valentín' },
+              { id: 'VA', label: 'Valentina' },
             ].map((p) => (
               <button
                 key={p.id}
