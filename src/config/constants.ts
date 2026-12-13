@@ -7,10 +7,22 @@ export interface PerfilConfig {
   badgeClass: string;
 }
 
+export function normalizePersonKey(v: string | undefined | null): 'VN' | 'VA' | 'ALL' {
+  if (!v) return 'ALL';
+  const raw = String(v).trim().toUpperCase();
+  const clean = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (raw === 'VN' || clean === 'VALENTIN') return 'VN';
+  if (raw === 'VA' || clean === 'VALENTINA') return 'VA';
+  if (raw === 'ALL' || clean === 'COMPARTIDO' || clean === 'AMBOS' || clean === 'CONJUNTO') return 'ALL';
+  if (clean.includes('VALENTIN') && !clean.includes('VALENTINA')) return 'VN';
+  if (clean.includes('VALENTINA')) return 'VA';
+  return 'ALL';
+}
+
 export const PERFILES: Record<'VN' | 'VA' | 'ALL', PerfilConfig> = {
   VN: {
     id: 'VN',
-    nombre: 'Valentín',
+    nombre: 'Valentin',
     iniciales: 'VN',
     colorAceto: '#10B981',
     degradado: 'from-emerald-600 to-teal-600',
@@ -55,7 +67,7 @@ export interface Movimiento {
   timestamp?: string;
   fecha: string;
   mesContable: string;
-  tipo: 'Ingreso' | 'Egreso' | 'Transferencia';
+  tipo: 'Ingreso' | 'Egreso' | 'Transferencia' | 'Comision';
   persona: string;
   cuentaId: string;
   categoria: string;
@@ -117,10 +129,12 @@ export interface ResumenMensual {
 
 export interface AppData {
   hoy: string;
-  saldos: {
-    total: number;
-    desgloses: Saldo[];
-  };
+  saldos:
+    | Saldo[]
+    | {
+        total: number;
+        desgloses: Saldo[];
+      };
   pendientes: Movimiento[];
   gastosFijos: GastoFijo[];
   presupuestos: Presupuesto[];

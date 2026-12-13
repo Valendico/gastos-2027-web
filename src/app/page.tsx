@@ -107,13 +107,14 @@ export default function Home() {
         avatars={avatars}
       />
 
-      <main className="flex-1 max-w-md w-full mx-auto p-4 flex flex-col pb-36">
+      <main className="flex-1 max-w-md w-full mx-auto lg:max-w-5xl px-4 flex flex-col pb-36">
         {currentTab === 'dashboard' && (
           <DashboardView
             appData={appData}
             activeProfile={activeProfile}
             onProfileChange={handleSelectProfile}
             privacyMode={privacyMode}
+            onNavigateTab={setCurrentTab}
           />
         )}
         {currentTab === 'cargar' && (
@@ -129,6 +130,8 @@ export default function Home() {
             onRefresh={loadAppData}
             privacyMode={privacyMode}
             activeProfile={activeProfile}
+            onProfileChange={handleSelectProfile}
+            onNavigateTab={setCurrentTab}
           />
         )}
         {currentTab === 'pendientes' && (
@@ -152,7 +155,7 @@ export default function Home() {
       </main>
 
       {/* Floating Bottom Navigation Bar (5 cols) */}
-      <nav className="fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-2 shadow-2xl grid grid-cols-5 items-center">
+      <nav className="fixed bottom-4 left-4 right-4 lg:left-1/2 lg:-translate-x-1/2 z-40 max-w-md lg:max-w-5xl w-full bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-2 shadow-2xl grid grid-cols-5 items-center">
         {[
           { id: 'dashboard', label: 'Resumen', icon: LayoutDashboard },
           { id: 'saldos', label: 'Billetera', icon: Wallet },
@@ -171,7 +174,7 @@ export default function Home() {
                     navigator.vibrate?.(15);
                     setCurrentTab(tab.id as any);
                   }}
-                  className="w-12 h-12 rounded-2xl bg-[var(--accent)] text-zinc-950 flex items-center justify-center shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 active:scale-95 transition-all -mt-5 border-2 border-zinc-950"
+                  className="w-12 h-12 rounded-full bg-[var(--accent)] text-zinc-950 flex items-center justify-center shadow-[0_0_20px_var(--accent-glow)] hover:opacity-90 active:scale-95 transition-all -mt-5 border-2 border-zinc-950"
                   title={tab.label}
                 >
                   <Icon className="w-6 h-6 stroke-[2.5]" />
@@ -187,12 +190,15 @@ export default function Home() {
                 navigator.vibrate?.(15);
                 setCurrentTab(tab.id as any);
               }}
-              className={`flex flex-col items-center gap-1 py-1.5 px-1 rounded-2xl transition-all ${
+              className={`flex flex-col items-center gap-1 py-1.5 px-1 rounded-2xl transition-all relative ${
                 active ? 'text-[var(--accent-bright)] font-bold bg-[var(--accent)]/15' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <Icon className="w-5 h-5" />
               <span className="text-[10px]">{tab.label}</span>
+              {active && (
+                <span className="w-1 h-1 rounded-full bg-[var(--accent-bright)] absolute bottom-1" />
+              )}
             </button>
           );
         })}

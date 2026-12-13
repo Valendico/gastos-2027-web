@@ -211,7 +211,7 @@ export function CargarView({ appData, onRefresh, activeProfile }: CargarViewProp
           <label className="text-xs font-semibold text-zinc-400">Persona</label>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { id: 'VN', label: 'Valentín' },
+              { id: 'VN', label: 'Valentin' },
               { id: 'VA', label: 'Valentina' },
             ].map((p) => (
               <button

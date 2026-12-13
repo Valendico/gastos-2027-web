@@ -149,24 +149,24 @@ export function AjustesView({
         </button>
       </div>
 
-      {/* Fotos de Perfil (Valentín y Valentina) con compresor 128x128 */}
+      {/* Fotos de Perfil (Valentin y Valentina) con compresor 128x128 */}
       <div className="p-5 rounded-3xl bg-zinc-900/70 border border-zinc-800 flex flex-col gap-4 shadow-xl">
         <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
           <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
           Fotos de Perfil (128x128)
         </h3>
         <div className="grid grid-cols-2 gap-3">
-          {/* Valentín */}
+          {/* Valentin */}
           <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-col items-center gap-3">
             <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center text-zinc-400 font-bold relative group">
               {avatars['VN'] ? (
-                <img src={avatars['VN']} alt="Valentín" className="w-full h-full object-cover" />
+                <img src={avatars['VN']} alt="Valentin" className="w-full h-full object-cover" />
               ) : (
                 <User className="w-6 h-6 text-emerald-400" />
               )}
             </div>
             <div className="flex flex-col items-center">
-              <span className="text-xs font-bold text-zinc-200">Valentín</span>
+              <span className="text-xs font-bold text-zinc-200">Valentin</span>
               <button
                 onClick={() => fileInputVNRef.current?.click()}
                 className="mt-2 px-3 py-1.5 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30 text-[var(--accent-bright)] text-[11px] font-bold hover:bg-[var(--accent)]/20 active:scale-95 transition-all"
